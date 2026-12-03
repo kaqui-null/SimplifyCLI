@@ -30,7 +30,7 @@ def git_switch(branch):
 
 # empty message commit
 def git_commit():
-    execute_comand(["git", "commit"])
+    execute_command(["git", "commit"])
 
 # discard all changes and reset to last commit
 def git_discard():

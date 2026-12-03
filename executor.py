@@ -37,7 +37,7 @@ def execute_commands(
 
             if result.returncode != 0:
                 print(f"Command failed: {shlex.join(args)}")
-                print(f"Exit code: {result.returnCode}")
+                print(f"Exit code: {result.returncode}")
                 return False
 
         except OSError as e:
