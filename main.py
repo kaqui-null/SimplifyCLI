@@ -1,11 +1,13 @@
 from lark import Lark, UnexpectedInput
-
+from pathlib import Path
 from interpreter import interpret
+
+BASE_DIR = Path(__file__).resolve().parent # project root
 
 def main():
     parser = Lark.open(
-        "grammar.lark",
-        parser="larl",
+        str(BASE_DIR / "grammar.lark"),
+        parser="lalr",
         start="start"
     )
 
@@ -26,7 +28,7 @@ def main():
             syntax_tree = parser.parse(user_input)
             interpret(syntax_tree)
 
-        except UnexpecterInput as e:
+        except UnexpectedInput as e:
             print("Invalid command syntax")
             print(error.get_context(usr_input))
 

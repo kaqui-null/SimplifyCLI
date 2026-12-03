@@ -2,7 +2,7 @@ import shlex # shell lexicon analysis
 import shutil
 import subprocess
 
-def execute_comands(
+def execute_commands(
         commands,
         need_confirmation=True,
         display_commands=None
@@ -47,5 +47,5 @@ def execute_comands(
     print("\nOperation complete.")
     return True
 
-def execute_comand(args):
+def execute_command(args):
     return execute_commands([args])
