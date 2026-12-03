@@ -53,6 +53,9 @@ To exit:
 exit
 ```
 
+## Testing
+[Testing Guide](testScript.md)
+
 ## Commands
 
 ### File operations
