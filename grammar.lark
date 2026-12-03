@@ -1,0 +1,49 @@
+start: command
+
+?command: find_name
+        | find_type
+        | grep_file
+        | tree_dir
+        | zip_file
+        | unzip_file
+        | git_save
+        | git_switch
+        | git_commit
+        | git_discard
+        | git_configure
+
+// File operations
+find_name: "find" "name" value
+find_type: "find" "type" value
+
+grep_file: "grep" value value
+
+tree_dir: "tree"
+
+// Compression
+zip_file: "zip" value value
+unzip_file: "unzip" value
+
+// Git operations
+git_save: "git" "save" [value]
+git_switch: "git" "switch" value
+git_commit: "git" "commit"
+git_discard: "git" "discard" "all"
+git_configure: "git" "configure"
+
+// Arguments
+?value: ESCAPED_STRING -> quoted
+      | WORD           -> unquoted
+
+// Allow quotes and escaped chs (\\.)
+ESCAPED_STRING: /"([^"\\]|\\.)*"/
+// Allow unquoted
+WORD: /[^\s"]+/
+
+// Ignore whitespace and comments
+%import common.WS
+%ignore WS
+
+// Recgonize #String as comment
+COMMENT: /#[^\n]*/
+%ignore COMMENT
