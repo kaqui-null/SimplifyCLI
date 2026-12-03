@@ -20,13 +20,12 @@ def git_save(message=None):
 
 # switch to existing branch and pull remote changes
 def git_switch(branch):
-    if not branch:
-        print("Branch name cannot be empty")
+    if not branch or branch.startwith("-"):
+        print("Invalid branch name")
         return None
 
-    # -- Prevents git from using a section from branch name as a flag
     execute_commands([
-        ["git", "switch", "--", branch],
+        ["git", "switch", branch],
         ["git", "pull"]
     ])
 
