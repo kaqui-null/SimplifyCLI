@@ -1,6 +1,7 @@
 # Environment
 .venv/
 .env
+.env_example
 
 # Python
 __pycache__/
