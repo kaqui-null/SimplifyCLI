@@ -11,3 +11,8 @@ __pycache__/
 test_tmp*/
 manual_test/
 manual_git_test/
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.gz
