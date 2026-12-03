@@ -16,12 +16,12 @@ def execute_commands(
         print(f"$ {shlex.join(com)}")
 
     if need_confirmation:
-        print("\nWARNING: Confirm operation before execution")
-        confirmation = input("y/n").strip()
+        print("\nWARNING: Confirm operation before execution (y/n) ")
+        confirmation = input().strip()
 
         if confirmation.strip().lower() not in ("y", "yes"):
             print("Operation canceled")
-            return False
+            return Falsy
 
     for args in commands:
         if not args:

@@ -9,3 +9,5 @@ __pycache__/
 
 # testing
 test_tmp*/
+manual_test/
+manual_git_test/

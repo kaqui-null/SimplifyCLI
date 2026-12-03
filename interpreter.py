@@ -49,7 +49,7 @@ def extract_archive(archive):
     elif archive.endswith((".tar.gz", ".tgz")):
         args = ["tar", "-xzf", archive]
     elif archive.endswith(".gz"):
-        args = ["gzip", "-dk", source]
+        args = ["gzip", "-dk", archive]
 
     else:
         print("Unsupported archive type")
