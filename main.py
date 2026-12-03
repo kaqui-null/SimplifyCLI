@@ -25,12 +25,12 @@ def main():
             if usr_input == "exit":
                 break
 
-            syntax_tree = parser.parse(user_input)
+            syntax_tree = parser.parse(usr_input)
             interpret(syntax_tree)
 
         except UnexpectedInput as e:
             print("Invalid command syntax")
-            print(error.get_context(usr_input))
+            print(e.get_context(usr_input))
 
         except KeyboardInterrupt:
             print("\nInterrupted")

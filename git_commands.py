@@ -1,4 +1,3 @@
-from pathlib import Path
 from executor import execute_command, execute_commands
 
 
@@ -20,7 +19,7 @@ def git_save(message=None):
 
 # switch to existing branch and pull remote changes
 def git_switch(branch):
-    if not branch or branch.startwith("-"):
+    if not branch or branch.startswith("-"):
         print("Invalid branch name")
         return None
 
@@ -43,54 +42,20 @@ def git_discard():
 
 # Auto config usrname and email
 def git_configure():
+    username = input("Git username: ").strip()
+    email = input("Git email: ").strip()
 
-    env_file = Path(".env")
-    example_file = Path(".env_example")
+    if not username or not email:
+        print("Username and email cannot be empty.")
+        return
 
-    if not example_file.exists():
-        example_file.write_text(
-            "GIT_USERNAME=\n"
-            "GIT_USEREMAIL=\n"
-        )
-
-        print("Create an example file at .env_example")
-
-    if not env_file.exists():
-        print("Missing .env file")
-        print("Create it using .env_example as example at .env")
-        return None
-
-    values = {}
-
-    for line in env_file.read_file().splitlines():
-        line = line.strip()
-
-        # ignore empty or comment
-        if not line or line.startswith("#"):
-            continue
-
-        if "=" not in line:
-            continue
-
-        key, value = line.split("=", 1) # max 1 split
-
-        values[key.strip()] = (
-            value.strip().strip('"').strip("'") # strip whitespace, " and ', it's just weird like that
-        )
-        username = values.get("GIT_USERNAME")
-        email = values.get("GIT_USEREMAIL")
-
-        if not username or not email:
-            print("GIT_USERNAME or GIT_USEREMAIL not found")
-            return None
-
-        execute_commands(
-            [
-                ["git", "config", "--local", "user.name", username],
-                ["git", "config", "--local", "user.email", email]
-            ],
-            [
-                ["git", "config", "--local", "user.name", "<from .env>"],
-                ["git", "config", "--local", "user.email", "<from .env>"]
-            ]
-        )
+    execute_commands(
+        [
+            ["git", "config", "--local", "user.name", username],
+            ["git", "config", "--local", "user.email", email]
+        ],
+        display_commands=[
+            ["git", "config", "--local", "user.name", "<provided username>"],
+            ["git", "config", "--local", "user.email", "<provided email>"]
+        ]
+    )

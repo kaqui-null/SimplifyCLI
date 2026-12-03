@@ -6,3 +6,6 @@
 __pycache__/
 *.pyc
 .python_version
+
+# testing
+test_tmp*/

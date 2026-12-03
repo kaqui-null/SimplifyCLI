@@ -13,7 +13,7 @@ def execute_commands(
 
     for com in previews:
         # concat list into Unix command
-        print(f"$ {shlex.join(command)}")
+        print(f"$ {shlex.join(com)}")
 
     if need_confirmation:
         print("\nWARNING: Confirm operation before execution")
@@ -23,7 +23,7 @@ def execute_commands(
             print("Operation canceled")
             return False
 
-    for args in command:
+    for args in commands:
         if not args:
             continue
 

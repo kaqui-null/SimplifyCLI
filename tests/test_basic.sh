@@ -4,9 +4,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLI="$ROOT/main.py"
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "$ROOT/test_tmp.XXXXXX")"
 
-trap 'rm -rf "$WORK"' EXIT
+# temp remove for error handling
+trap 'if [ "$?" -eq 0 ]; then rm -rf "$WORK"; else echo "Test files preserved at: $WORK"; fi' EXIT
 
 if ! test -x "$ROOT/.venv/bin/python" >/dev/null ||
    ! command -v zip >/dev/null ||
@@ -21,17 +22,38 @@ echo "hello world" > "$WORK/src/main.py"
 echo "another file" > "$WORK/src/test.py"
 echo "hello world" > "$WORK/file.txt"
 
+echo "ROOT: $ROOT"
+echo "CLI: $CLI"
+echo "WORK: $WORK"
+echo "Python: $ROOT/.venv/bin/python"
+
+ls -ld "$ROOT" "$WORK"
+ls -l "$CLI" "$ROOT/.venv/bin/python"
+echo "Before run_cli"
+touch "$WORK/test_output"
+ls -l "$WORK/test_output"
 run_cli() {
     local directory="$1"
     local command="$2"
     local output="$3"
+    local status
 
-    (
-        cd "$directory"
-        printf '%s\n' "$command" "y" | "$ROOT/.venv/bin/python" "$CLI"
-    ) > "$output"
+    if (
+        cd "$directory" || exit 1
+        printf '%s\n' "$command" "y" |
+            "$ROOT/.venv/bin/python" "$CLI"
+    ) > "$output" 2>&1; then
+        status=0
+    else
+        status=$?
+    fi
+
+    echo "Exit code: $status"
+    echo "CLI output:"
+    cat "$output"
+
+    return "$status"
 }
-
 echo "Testing find name..."
 run_cli "$WORK" 'find name "main.py"' "$WORK/find_name.out"
 grep -Fq "./src/main.py" "$WORK/find_name.out"

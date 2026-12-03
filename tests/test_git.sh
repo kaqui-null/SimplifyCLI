@@ -1,23 +1,28 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLI="$ROOT/main.py"
-WORK="$(mktemp -d)"
+PYTHON="$ROOT/.venv/bin/python"
+
+WORK="$(mktemp -d "$ROOT/test_tmp.XXXXXX")"
 REPO="$WORK/repository"
 
-trap 'rm -rf "$WORK"' EXIT
+trap 'if [ "$?" -eq 0 ]; then
+    rm -rf "$WORK"
+else
+    echo "Test files preserved at: $WORK"
+fi' EXIT
 
-if ! test -x "$ROOT/.venv/bin/python" >/dev/null ||
-   ! command -v git >/dev/null; then
-    echo "Missing dependency: python or git."
+# Check dependencies.
+if ! test -x "$PYTHON" || ! command -v git >/dev/null; then
+    echo "Missing dependency: Python virtual environment or Git."
     exit 1
 fi
 
+# Create a local bare remote and repository.
 mkdir -p "$REPO"
 
-# Create a local bare remote and repository.
 git init --bare "$WORK/remote.git" >/dev/null
 git -C "$REPO" init -b main >/dev/null
 
@@ -25,17 +30,6 @@ git -C "$REPO" config user.name "Bootstrap User"
 git -C "$REPO" config user.email "bootstrap@example.com"
 
 echo "initial content" > "$REPO/test.txt"
-echo ".env" > "$REPO/.gitignore"
-
-cat > "$REPO/.env" <<EOF
-GIT_USRNAME=Test User
-GIT_USREMAIL=test@example.com
-EOF
-
-cat > "$REPO/.env_example" <<EOF
-GIT_USRNAME=
-GIT_USREMAIL=
-EOF
 
 git -C "$REPO" add -A
 git -C "$REPO" commit -m "Initial commit" >/dev/null
@@ -46,40 +40,83 @@ git -C "$REPO" push -u origin main >/dev/null 2>&1
 git -C "$REPO" checkout -b develop >/dev/null
 git -C "$REPO" push -u origin develop >/dev/null 2>&1
 
+# Run CLI and capture output and exit status.
 run_cli() {
-    local command="$1"
-    local confirmation="$2"
+    local directory="$1"
+    local command="$2"
     local output="$3"
+    shift 3
 
-    (
-        cd "$REPO"
-        printf '%s\n' "$command" "$confirmation" | "$ROOT/.venv/bin/python" "$CLI"
-    ) > "$output"
+    local status
+
+    echo "Running: $command"
+
+    if (
+        cd "$directory" || exit 1
+        printf '%s\n' "$command" "$@" |
+            "$PYTHON" "$CLI"
+    ) > "$output" 2>&1; then
+        status=0
+    else
+        status=$?
+    fi
+
+    echo "Exit code: $status"
+    echo "CLI output:"
+    cat "$output"
+
+    return "$status"
 }
 
+# Test git configure.
+echo
 echo "Testing git configure..."
-run_cli 'git configure' 'y' "$WORK/configure.out"
 
-test "$(git -C "$REPO" config user.name)" = "Test User"
-test "$(git -C "$REPO" config user.email)" = "test@example.com"
+run_cli "$REPO" \
+    'git configure' \
+    "$WORK/configure.out" \
+    'Test User' \
+    'test@example.com' \
+    'y'
 
+test "$(git -C "$REPO" config --local user.name)" = "Test User"
+test "$(git -C "$REPO" config --local user.email)" = "test@example.com"
+
+# Test git save.
+echo
 echo "Testing git save..."
+
 echo "new content" >> "$REPO/test.txt"
 
-run_cli 'git save "Test commit"' 'y' "$WORK/save.out"
+run_cli "$REPO" \
+    'git save "Test commit"' \
+    "$WORK/save.out" \
+    'y'
 
 test "$(git -C "$REPO" log -1 --pretty=%s)" = "Test commit"
 
+# Test git switch.
+echo
 echo "Testing git switch..."
-run_cli 'git switch "main"' 'y' "$WORK/switch.out"
+
+run_cli "$REPO" \
+    'git switch "main"' \
+    "$WORK/switch.out" \
+    'y'
 
 test "$(git -C "$REPO" branch --show-current)" = "main"
 
+# Test git discard.
+echo
 echo "Testing git discard..."
+
 echo "modified content" >> "$REPO/test.txt"
 echo "temporary file" > "$REPO/untracked.txt"
 
-run_cli 'git discard all' 'DISCARD' "$WORK/discard.out"
+run_cli "$REPO" \
+    'git discard all' \
+    "$WORK/discard.out" \
+    'y'
 
 test ! -f "$REPO/untracked.txt"
 test "$(cat "$REPO/test.txt")" = "initial content"

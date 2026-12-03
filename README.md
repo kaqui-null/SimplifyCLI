@@ -1,45 +1,57 @@
-# Simple Linux CLI
+# SimplifyCLI
 
-A simplified Linux command interpreter built with Python and Lark. It translates custom commands into existing Linux utilities, displaying the generated commands and requesting confirmation before execution.
+SimplifyCLI is a small command interpreter built with Python and Lark. It provides a custom command language for simplifying multi-step Linux operations, including file searches, compression, and Git workflows.
 
 ## Requirements
 
-### To run the script
+- Linux
+- Python 3.10 or newer
+- Git
+- Lark (`lark`)
+- Required Linux utilities depending on the commands used:
+  - `find` and `grep` — file operations
+  - `zip` and `unzip` — ZIP archives
+  - `7z` — 7z archives
+  - `tar` — TAR and TAR.GZ archives
+  - `gzip` — GZ compression
 
-- Python 3.10+
-- [Lark](https://pypi.org/project/lark/)
+## Installation
 
-Install dependencies:
+Clone the repository and enter its directory:
+
+```bash
+git clone <repository-url>
+cd SimplifyCLI
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install the Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Linux commands
-
-Install the utilities required by the commands you intend to use:
-
-| Utility | Used for |
-|---|---|
-| `find` | File searching and directory structure |
-| `grep` | Searching text inside files |
-| `zip` / `unzip` | ZIP compression and extraction |
-| `7z` | 7Z compression and extraction |
-| `tar` | TAR and TAR.GZ compression and extraction |
-| `gzip` | GZIP compression and extraction |
-| `git` | Git operations |
-
-Some utilities may already be installed on your system.
-
 ## Running
 
-Start the interpreter from the terminal:
+Start the interpreter:
 
 ```bash
 python main.py
 ```
 
-Type `exit` to close it.
+Enter commands at the `/>` prompt.
+
+To exit:
+
+```text
+exit
+```
 
 ## Commands
 
@@ -47,65 +59,132 @@ Type `exit` to close it.
 
 | Command | Description | Example |
 |---|---|---|
-| `find name` | Find files by name | `find name "main.py"` |
-| `find type` | Find files by pattern or extension | `find type "*.bin"` |
+| `find name` | Search for a file by exact name | `find name "main.py"` |
+| `find type` | Search for files matching a pattern | `find type "*.py"` |
 | `grep` | Search for text inside a file | `grep "hello world" file.txt` |
-| `tree` | Display directory structure up to 2 levels deep | `tree` |
+| `tree` | Display the directory structure up to a limited depth | `tree` |
 
-### Compression
+### Compression and extraction
 
 | Command | Description | Example |
 |---|---|---|
 | `zip` | Create an archive based on its extension | `zip backup.zip ./src` |
 | `unzip` | Extract an archive based on its extension | `unzip backup.zip` |
 
-Supported formats: `.zip`, `.7z`, `.tar`, `.tar.gz`, `.tgz` and `.gz`.
+Supported archive formats:
+
+| Extension | Utility |
+|---|---|
+| `.zip` | zip / unzip |
+| `.7z` | 7z |
+| `.tar` | tar |
+| `.tar.gz` / `.tgz` | tar |
+| `.gz` | gzip |
+
+Examples:
+
+```text
+zip backup.zip ./src
+zip backup.7z ./src
+zip backup.tar ./src
+zip backup.tar.gz ./src
+
+unzip backup.zip
+unzip backup.7z
+unzip backup.tar
+unzip backup.tar.gz
+```
+
+For `.gz`, the source must be an individual file rather than a directory.
 
 ### Git operations
 
 | Command | Description | Example |
 |---|---|---|
-| `git save` | Stage all changes and create a commit | `git save "initial commit"` |
-| `git switch` | Switch to an existing branch and pull changes | `git switch "develop"` |
-| `git commit` | Open the configured Git editor to write a commit message | `git commit` |
-| `git discard all` | Discard tracked changes and remove untracked files | `git discard all` |
-| `git configure` | Configure local Git username and email | `git configure` |
+| `git save` | Stage all changes and create a commit | `git save "Initial commit"` |
+| `git switch` | Switch to an existing branch and pull its upstream | `git switch "develop"` |
+| `git commit` | Open the configured editor to write a commit message | `git commit` |
+| `git configure` | Configure the local Git username and email | `git configure` |
+| `git discard all` | Discard uncommitted changes and remove untracked files | `git discard all` |
 
-**Warning:** `git discard all` permanently removes uncommitted tracked changes and untracked files.
+#### Git configuration
 
-## Environment configuration
-
-The `.env_example` file provides a template for Git identity configuration.
-
-Example:
-
-```env
-GIT_USRNAME="Your Name"
-GIT_USREMAIL="your.email@example.com"
-```
-
-Copy it to `.env` and replace the values with your Git username and email:
-
-```bash
-cp .env_example .env
-```
-
-Then execute:
+Run:
 
 ```text
 git configure
 ```
 
-This applies the identity to the current Git repository only.
+The interpreter asks for:
 
-## Execution behavior
+```text
+Git username: Your Name
+Git email: your.email@example.com
+```
 
-Every DSL command follows the same process:
+The values are applied to the current repository using:
 
-1. Parse the input using Lark.
-2. Translate it into Linux commands.
-3. Display the commands in the terminal.
-4. Request user confirmation.
-5. Execute the commands if approved.
+```bash
+git config --local user.name
+git config --local user.email
+```
 
-Commands are executed using Python's `subprocess` module.
+This does not modify the global Git configuration.
+
+#### Git discard
+
+The `git discard all` command performs:
+
+```bash
+git reset --hard HEAD
+git clean -fd
+```
+
+**Warning:** This operation permanently discards uncommitted tracked changes and removes untracked files and directories. It requires the exact confirmation phrase:
+
+```text
+DISCARD
+```
+
+Ignored files are not removed.
+
+## Execution flow
+
+1. The user enters a command in the custom language.
+2. Lark parses the input according to `grammar.lark`.
+3. The interpreter translates the parsed command into Linux command arguments.
+4. The executor displays the commands that will run.
+5. The user confirms the operation.
+6. The executor runs the commands using Python's `subprocess` module.
+
+## Project structure
+
+```text
+SimplifyCLI/
+├── main.py
+├── grammar.lark
+├── interpreter.py
+├── executor.py
+├── git_commands.py
+├── requirements.txt
+├── .gitignore
+└── tests/
+    ├── test_basic.sh
+    └── test_git.sh
+```
+
+## Tests
+
+Run the basic operation tests:
+
+```bash
+bash tests/test_basic.sh
+```
+
+Run the Git workflow tests:
+
+```bash
+bash tests/test_git.sh
+```
+
+The test scripts create temporary directories and repositories to validate the commands. Temporary test data is removed after successful execution and preserved when a test fails.
