@@ -4,7 +4,7 @@ import subprocess
 
 def execute_comands(
         commands,
-        need_confirmation=None,
+        need_confirmation=True,
         display_commands=None
 ):
     print("\nCommands to execute:")
