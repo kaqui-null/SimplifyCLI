@@ -1,6 +1,7 @@
 # SimplifyCLI
 
 Equipe: Emanuel Gomes
+
 SimplifyCLI é um pequeno interpretador de comandos desenvolvido em Python e Lark. Ele oferece uma linguagem de comandos própria para simplificar operações complexas no Linux, incluindo buscas de arquivos, compactação e fluxos de trabalho com Git.
 
 ## Requisitos
