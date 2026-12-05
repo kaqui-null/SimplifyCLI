@@ -45,15 +45,11 @@ O SimplifyCLI pode ser executado no GitHub Codespaces utilizando o ambiente Linu
 
 Não é necessário modificar o código-fonte do projeto. É necessário apenas preparar o ambiente com as dependências utilizadas pelo interpretador e pelos comandos nativos do Linux.
 
-### 2.1. Criando o Codespace
+## 2. Execução no GitHub Codespaces
 
-1. Acesse o repositório do SimplifyCLI no GitHub.
-2. Clique no botão **Code**.
-3. Acesse a aba **Codespaces**.
-4. Selecione **Create codespace on main** (ou a branch desejada).
-5. Aguarde a inicialização do ambiente.
+O SimplifyCLI pode ser executado diretamente no GitHub Codespaces utilizando o ambiente Linux disponibilizado pela plataforma.
 
-### 2.2. Instalando as dependências do sistema
+### 2.1. Instalando as dependências do sistema
 
 Abra o terminal integrado do Codespaces e execute:
 
@@ -71,7 +67,7 @@ sudo apt install -y \
 
 Os utilitários `find`, `grep`, `tar` e `gzip` normalmente já estão disponíveis no ambiente Linux.
 
-### 2.3. Configurando o ambiente Python
+### 2.2. Configurando o ambiente Python
 
 Na raiz do projeto, execute:
 
@@ -85,7 +81,7 @@ pip install -r requirements.txt
 
 O ambiente virtual `.venv` é utilizado pelos scripts de testes automatizados, que esperam encontrar o interpretador Python em `.venv/bin/python`.
 
-### 2.4. Executando o SimplifyCLI
+### 2.3. Executando o SimplifyCLI
 
 Para iniciar o interpretador:
 
@@ -95,9 +91,9 @@ python main.py
 
 Após a inicialização, os comandos da DSL podem ser digitados diretamente no terminal do Codespaces.
 
-### 2.5. Executando os testes automatizados
+### 2.4. Executando os testes automatizados
 
-Com as dependências instaladas e a partir da raiz do projeto:
+Com as dependências instaladas e a partir da raiz do projeto, execute:
 
 ```bash
 bash tests/test_basic.sh

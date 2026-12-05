@@ -1,82 +1,84 @@
 # SimplifyCLI
 
-SimplifyCLI is a small command interpreter built with Python and Lark. It provides a custom command language for simplifying multi-step Linux operations, including file searches, compression, and Git workflows.
+SimplifyCLI é um pequeno interpretador de comandos desenvolvido em Python e Lark. Ele oferece uma linguagem de comandos própria para simplificar operações complexas no Linux, incluindo buscas de arquivos, compactação e fluxos de trabalho com Git.
 
-## Requirements
+## Requisitos
 
 - Linux
-- Python 3.10 or newer
+- Python 3.10 ou superior
 - Git
 - Lark (`lark`)
-- Required Linux utilities depending on the commands used:
-  - `find` and `grep` — file operations
-  - `zip` and `unzip` — ZIP archives
-  - `7z` — 7z archives
-  - `tar` — TAR and TAR.GZ archives
-  - `gzip` — GZ compression
+- Rich (`rich`) — formatação e exibição de informações no terminal.
+- Utilitários Linux necessários dependendo dos comandos utilizados:
+  - `find` e `grep` — operações com arquivos
+  - `zip` e `unzip` — arquivos ZIP
+  - `7z` — arquivos 7z
+  - `tar` — arquivos TAR e TAR.GZ
+  - `gzip` — compactação GZ
 
-## Installation
+## Instalação
 
-Clone the repository and enter its directory:
+Clone o repositório e acesse seu diretório:
 
 ```bash
 git clone <repository-url>
 cd SimplifyCLI
 ```
 
-Create and activate a virtual environment:
+Crie e ative um ambiente virtual:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the Python dependencies:
+Instale as dependências Python:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Running
+## Execução
 
-Start the interpreter:
+Inicie o interpretador:
 
 ```bash
 python main.py
 ```
 
-Enter commands at the `/>` prompt.
+Digite os comandos no prompt `/>`.
 
-To exit:
+Para sair:
 
 ```text
 exit
 ```
 
-## Testing
-[Testing Guide](testScript.md)
+## Testes
 
-## Commands
+[Guia de testes](testScript.md)
 
-### File operations
+## Comandos
 
-| Command | Description | Example |
+### Operações com arquivos
+
+| Comando | Descrição | Exemplo |
 |---|---|---|
-| `find name` | Search for a file by exact name | `find name "main.py"` |
-| `find type` | Search for files matching a pattern | `find type "*.py"` |
-| `grep` | Search for text inside a file | `grep "hello world" file.txt` |
-| `tree` | Display the directory structure up to a limited depth | `tree` |
+| `find name` | Busca um arquivo pelo nome exato | `find name "main.py"` |
+| `find type` | Busca arquivos que correspondam a um padrão | `find type "*.py"` |
+| `grep` | Busca um texto dentro de um arquivo | `grep "hello world" file.txt` |
+| `tree` | Exibe a estrutura de diretórios até uma profundidade limitada | `tree` |
 
-### Compression and extraction
+### Compactação e extração
 
-| Command | Description | Example |
+| Comando | Descrição | Exemplo |
 |---|---|---|
-| `zip` | Create an archive based on its extension | `zip backup.zip ./src` |
-| `unzip` | Extract an archive based on its extension | `unzip backup.zip` |
+| `zip` | Cria um arquivo compactado de acordo com sua extensão | `zip backup.zip ./src` |
+| `unzip` | Extrai um arquivo compactado de acordo com sua extensão | `unzip backup.zip` |
 
-Supported archive formats:
+Formatos de arquivo suportados:
 
-| Extension | Utility |
+| Extensão | Utilitário |
 |---|---|
 | `.zip` | zip / unzip |
 | `.7z` | 7z |
@@ -84,7 +86,7 @@ Supported archive formats:
 | `.tar.gz` / `.tgz` | tar |
 | `.gz` | gzip |
 
-Examples:
+Exemplos:
 
 ```text
 zip backup.zip ./src
@@ -98,69 +100,69 @@ unzip backup.tar
 unzip backup.tar.gz
 ```
 
-For `.gz`, the source must be an individual file rather than a directory.
+Para arquivos `.gz`, a origem deve ser um arquivo individual, e não um diretório.
 
-### Git operations
+### Operações com Git
 
-| Command | Description | Example |
+| Comando | Descrição | Exemplo |
 |---|---|---|
-| `git save` | Stage all changes and create a commit | `git save "Initial commit"` |
-| `git switch` | Switch to an existing branch and pull its upstream | `git switch "develop"` |
-| `git commit` | Open the configured editor to write a commit message | `git commit` |
-| `git configure` | Configure the local Git username and email | `git configure` |
-| `git discard all` | Discard uncommitted changes and remove untracked files | `git discard all` |
+| `git save` | Adiciona todas as alterações à área de preparação e cria um commit | `git save "Initial commit"` |
+| `git switch` | Alterna para uma branch existente e atualiza seu conteúdo com a branch remota configurada | `git switch "develop"` |
+| `git commit` | Abre o editor configurado para escrever uma mensagem de commit | `git commit` |
+| `git configure` | Configura o nome de usuário e o e-mail local do Git | `git configure` |
+| `git discard all` | Descarta alterações não commitadas e remove arquivos não rastreados | `git discard all` |
 
-#### Git configuration
+#### Configuração do Git
 
-Run:
+Execute:
 
 ```text
 git configure
 ```
 
-The interpreter asks for:
+O interpretador solicitará:
 
 ```text
 Git username: Your Name
 Git email: your.email@example.com
 ```
 
-The values are applied to the current repository using:
+Os valores serão aplicados ao repositório atual utilizando:
 
 ```bash
 git config --local user.name
 git config --local user.email
 ```
 
-This does not modify the global Git configuration.
+Essa operação não modifica a configuração global do Git.
 
-#### Git discard
+#### Descartar alterações no Git
 
-The `git discard all` command performs:
+O comando `git discard all` executa:
 
 ```bash
 git reset --hard HEAD
 git clean -fd
 ```
 
-**Warning:** This operation permanently discards uncommitted tracked changes and removes untracked files and directories. It requires the exact confirmation phrase:
+**Aviso:** essa operação descarta permanentemente as alterações não commitadas em arquivos rastreados e remove arquivos e diretórios não rastreados. É necessário fornecer a frase exata de confirmação:
 
 ```text
 DISCARD
 ```
 
-Ignored files are not removed.
+Arquivos ignorados pelo Git não são removidos.
 
-## Execution flow
+## Fluxo de execução
 
-1. The user enters a command in the custom language.
-2. Lark parses the input according to `grammar.lark`.
-3. The interpreter translates the parsed command into Linux command arguments.
-4. The executor displays the commands that will run.
-5. The user confirms the operation.
-6. The executor runs the commands using Python's `subprocess` module.
+1. O usuário insere um comando na linguagem personalizada.
+2. O Lark analisa a entrada de acordo com `grammar.lark`.
+3. O interpretador traduz o comando analisado em argumentos de comandos Linux.
+4. O executor exibe os comandos que serão executados.
+5. O usuário confirma a operação.
+6. O executor executa os comandos utilizando o módulo `subprocess` do Python.
 
-## Project structure
+## Estrutura do projeto
 
 ```text
 SimplifyCLI/
@@ -176,18 +178,18 @@ SimplifyCLI/
     └── test_git.sh
 ```
 
-## Tests
+## Testes
 
-Run the basic operation tests:
+Execute os testes das operações básicas:
 
 ```bash
 bash tests/test_basic.sh
 ```
 
-Run the Git workflow tests:
+Execute os testes dos fluxos de trabalho com Git:
 
 ```bash
 bash tests/test_git.sh
 ```
 
-The test scripts create temporary directories and repositories to validate the commands. Temporary test data is removed after successful execution and preserved when a test fails.
+Os scripts de teste criam diretórios e repositórios temporários para validar os comandos. Os dados temporários são removidos após a execução bem-sucedida e preservados quando um teste falha.
